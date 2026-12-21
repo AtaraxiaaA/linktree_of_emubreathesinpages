@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build output
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets: only the empty template is shared
+.env*
+!.env.example
+*.pem
+*.key
+
+# Local database (your links, pictures and click counts)
+.data/
+
+# Written again by Next.js whenever it runs
+AGENTS.md
+
+# Hosting, editors and system files
+.vercel/
+.netlify/
+.claude/
+.vscode/
+.idea/
+*.log
+.DS_Store

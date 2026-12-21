@@ -1,0 +1,68 @@
+export type LinkKind = "app" | "website";
+
+export type LinkItem = {
+  id: number;
+  title: string;
+  description: string;
+  url: string;
+  kind: LinkKind;
+  section: string;
+  glyph: string;
+  imageId: string | null;
+  couponCode: string;
+  couponNote: string;
+  /** YYYY-MM-DD, or null when the code has no end date */
+  couponExpires: string | null;
+  visible: boolean;
+  clicks: number;
+};
+
+export const SOCIAL_PLATFORMS = [
+  "instagram",
+  "tiktok",
+  "youtube",
+  "threads",
+  "x",
+  "pinterest",
+  "linkedin",
+  "email",
+] as const;
+export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
+export type Socials = Partial<Record<SocialPlatform, string>>;
+
+export const SOCIAL_LABELS: Record<SocialPlatform, string> = {
+  instagram: "Instagram",
+  tiktok: "TikTok",
+  youtube: "YouTube",
+  threads: "Threads",
+  x: "X",
+  pinterest: "Pinterest",
+  linkedin: "LinkedIn",
+  email: "Email",
+};
+
+export type Profile = {
+  name: string;
+  handle: string;
+  bio: string;
+  avatarId: string | null;
+  socials: Socials;
+};
+
+export type SaveResult = { ok: true } | { ok: false; errors: Record<string, string> };
+
+/** Groups links by section, keeping the order in which sections first appear. */
+export function groupBySection<T extends { section: string }>(links: T[]) {
+  const groups = new Map<string, T[]>();
+  for (const link of links) {
+    const group = groups.get(link.section);
+    if (group) group.push(link);
+    else groups.set(link.section, [link]);
+  }
+  return [...groups].map(([section, items]) => ({ section, items }));
+}
+
+/** Coupons are good through the end of their last day (UTC). */
+export function isExpired(date: string | null) {
+  return date !== null && date < new Date().toISOString().slice(0, 10);
+}

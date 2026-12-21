@@ -1,0 +1,177 @@
+:root {
+  --espresso: #2b1a12;
+  --cocoa: #402a1d;
+  --mocha: #6f4e39;
+  --caramel: #e6bf8f;
+  --latte: #e4d2b8;
+  --cream: #f6ead7;
+  --milk: #fffaf1;
+  --danger: #a12c1c;
+  --display: var(--font-display), system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { -webkit-text-size-adjust: 100%; background: var(--espresso); }
+body {
+  min-height: 100dvh;
+  background: var(--cream);
+  color: var(--espresso);
+  font: 400 1rem/1.45 var(--font-body), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+ul { padding: 0; list-style: none; }
+a { color: inherit; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.1; text-wrap: balance; }
+:focus-visible { outline: 3px solid var(--mocha); outline-offset: 3px; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* Header with a scalloped edge */
+.hero {
+  position: relative;
+  padding: max(2.75rem, env(safe-area-inset-top)) 1.25rem 2.25rem;
+  /* The dark glow keeps the pattern away from the text */
+  background:
+    radial-gradient(ellipse 17rem 75% at 50% 50%, var(--espresso) 62%, transparent),
+    var(--espresso) url("/pattern.svg") center top;
+  color: var(--cream);
+  text-align: center;
+}
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: calc(100% - 1px) 0 auto;
+  height: 15px;
+  background: radial-gradient(circle at 50% 0, var(--espresso) 14px, transparent 14.6px) center top / 28px 15px repeat-x;
+}
+.hero-inner { max-width: 30rem; margin: 0 auto; }
+.hero :focus-visible { outline-color: var(--caramel); }
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 128px;
+  height: 128px;
+  margin: 0 auto 1rem;
+  background: var(--caramel);
+  color: var(--espresso);
+  font: 400 3.5rem/1 var(--display);
+  -webkit-mask: url("/scallop.svg") center / contain no-repeat;
+  mask: url("/scallop.svg") center / contain no-repeat;
+}
+.avatar img {
+  width: 116px;
+  height: 116px;
+  object-fit: cover;
+  -webkit-mask: url("/scallop.svg") center / contain no-repeat;
+  mask: url("/scallop.svg") center / contain no-repeat;
+}
+.hero h1 { font-size: clamp(2rem, 9vw, 2.75rem); overflow-wrap: anywhere; }
+.handle { margin-top: .35rem; color: var(--caramel); font-weight: 500; }
+.bio { max-width: 23rem; margin: .75rem auto 0; text-wrap: balance; overflow-wrap: anywhere; }
+.socials { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem; margin-top: 1rem; }
+.socials a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+
+/* Links */
+.links { max-width: 36rem; margin: 0 auto; padding: 3rem 1rem max(3.5rem, env(safe-area-inset-bottom)); }
+.links section + section { margin-top: 2.25rem; }
+.links h2 { margin: 0 .25rem .85rem; font-size: 1.4rem; overflow-wrap: anywhere; }
+.links ul { display: grid; gap: .75rem; }
+.empty { padding: 2rem 0; text-align: center; color: var(--mocha); }
+
+.card { color: var(--cream); }
+.card-link {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  min-height: 80px;
+  padding: .75rem .85rem .75rem .75rem;
+  border-radius: 22px;
+  background: var(--espresso);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .15s;
+}
+.tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--caramel);
+  color: var(--espresso);
+}
+.tile-image { background: var(--milk); }
+.tile img { width: 100%; height: 100%; object-fit: contain; }
+.card-text { flex: 1; min-width: 0; }
+.card-title { display: block; font-size: 1.0625rem; font-weight: 650; line-height: 1.25; overflow-wrap: anywhere; }
+.card-description { display: block; margin-top: .15rem; color: var(--latte); font-size: .875rem; line-height: 1.35; overflow-wrap: anywhere; }
+.go {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: .2rem;
+  padding: .45rem .6rem .45rem .8rem;
+  border-radius: 99px;
+  background: var(--cream);
+  color: var(--espresso);
+  font-size: .8125rem;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: background-color .15s;
+}
+.card-link:active { background: var(--cocoa); }
+@media (hover: hover) {
+  .card-link:hover { background: var(--cocoa); }
+  .card-link:hover .go { background: var(--caramel); }
+}
+
+/* Tear-off coupon under the card */
+.stub {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .8rem .85rem .8rem 1.1rem;
+  border-top: 3px dashed var(--espresso);
+  border-radius: 0 0 22px 22px;
+  background: var(--caramel);
+  color: var(--espresso);
+}
+.card:has(.stub) .card-link { border-radius: 22px 22px 0 0; }
+.stub::before, .stub::after {
+  content: "";
+  position: absolute;
+  top: -10px;
+  width: 9px;
+  height: 18px;
+  background: var(--cream);
+}
+.stub::before { left: 0; border-radius: 0 9px 9px 0; }
+.stub::after { right: 0; border-radius: 9px 0 0 9px; }
+.stub p { min-width: 0; }
+.code { display: block; font-weight: 750; letter-spacing: .04em; line-height: 1.25; overflow-wrap: anywhere; -webkit-user-select: all; user-select: all; }
+.code-note { display: block; font-size: .8125rem; line-height: 1.35; overflow-wrap: anywhere; }
+.stub button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: .4rem;
+  min-height: 44px;
+  padding: 0 .9rem;
+  border: 0;
+  border-radius: 99px;
+  background: var(--espresso);
+  color: var(--cream);
+  font-size: .8125rem;
+  font-weight: 650;
+}
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
