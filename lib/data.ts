@@ -4,6 +4,8 @@ import type { LinkItem, Profile } from "./types";
 
 const LINK_COLUMNS = `
   id, title, description, url, kind, section, glyph,
+  play_url as "playUrl",
+  web_url as "webUrl",
   image_id as "imageId",
   coupon_code as "couponCode",
   coupon_note as "couponNote",

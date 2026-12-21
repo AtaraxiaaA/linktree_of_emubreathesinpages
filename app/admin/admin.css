@@ -1,6 +1,6 @@
 .admin { --line: #dcc7a9; min-height: 100dvh; }
-.admin h1 { font-size: 2rem; }
-.admin h2 { font-size: 1.25rem; overflow-wrap: anywhere; }
+.admin h1 { font-size: 1.75rem; }
+.admin h2 { font-size: 1.125rem; overflow-wrap: anywhere; }
 .admin .error { color: var(--danger); font-size: .875rem; font-weight: 500; }
 .admin .error:empty { display: none; }
 .admin .hint { color: var(--mocha); font-size: .875rem; }
@@ -89,7 +89,7 @@
   transition: background-position .15s, background-color .15s;
 }
 .switch input:checked { background-color: var(--espresso); background-position: 10px 0; }
-.segments { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 99px; background: var(--latte); }
+.segments { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: 99px; background: var(--latte); }
 .segments label { cursor: pointer; }
 .segments input { position: absolute; opacity: 0; }
 .segments span { display: grid; place-items: center; min-height: 40px; border-radius: 99px; font-weight: 600; }
@@ -120,7 +120,7 @@
 .editor::backdrop { background: rgb(43 26 18 / .6); }
 .editor form { display: flex; flex-direction: column; max-height: inherit; }
 .editor-head { display: flex; align-items: center; justify-content: space-between; padding: .85rem .75rem .5rem 1.25rem; }
-.editor-head h2 { font-size: 1.5rem; }
+.editor-head h2 { font-size: 1.35rem; }
 .editor-body { display: grid; gap: 1.15rem; min-height: 0; padding: .5rem 1.25rem 1.25rem; overflow-y: auto; }
 .coupon-fields { display: grid; gap: 1rem; padding: .5rem 1rem; border-radius: 16px; background: color-mix(in srgb, var(--caramel) 45%, var(--cream)); }
 .coupon-fields:has(.field) { padding-bottom: 1.1rem; }

@@ -18,7 +18,8 @@ A self-hosted link-in-bio page for sharing app and website recommendations, with
 **For the admin**
 
 - Add, edit, delete, hide and reorder links
-- Fetch an icon from the link's address, upload one, or pick a built-in symbol
+- Mark each one as an app, a website or both; an app can have a separate Google Play link for Android phones
+- Fetch an icon from the link, upload one, or pick a built-in symbol
 - Add a coupon to any link, with an optional last day after which it disappears
 - Edit the page title, photo, name, bio and social links
 - See how many clicks each link gets

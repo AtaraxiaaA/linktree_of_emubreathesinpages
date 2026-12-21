@@ -44,6 +44,17 @@ create table if not exists login_attempts (
 );
 create index if not exists login_attempts_ip_at on login_attempts (ip, at);
 alter table profile add column if not exists title text not null default '';
+alter table links add column if not exists play_url text not null default '';
+alter table links add column if not exists web_url text not null default '';
+do $$ begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'links_kind_check' and pg_get_constraintdef(oid) like '%both%'
+  ) then
+    alter table links drop constraint if exists links_kind_check;
+    alter table links add constraint links_kind_check check (kind in ('app', 'website', 'both'));
+  end if;
+end $$;
 create table if not exists content_updates (
   name text primary key,
   at timestamptz not null default now()

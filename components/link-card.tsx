@@ -39,6 +39,11 @@ export function LinkCard({ link }: { link: LinkItem }) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
+  // The page is the same for everyone, so the visitor's own browser picks the store.
+  const [android, setAndroid] = useState(false);
+  useEffect(() => setAndroid(/android/i.test(navigator.userAgent)), []);
+  const href = android && link.playUrl ? link.playUrl : link.url;
+  const count = () => countClick(link.id);
 
   async function copy() {
     setStatus((await copyText(link.couponCode)) ? "copied" : "failed");
@@ -46,19 +51,41 @@ export function LinkCard({ link }: { link: LinkItem }) {
     timer.current = setTimeout(() => setStatus("idle"), 2500);
   }
 
+  const summary = (
+    <>
+      <LinkIcon image={link.imageId && `/img/${link.imageId}`} glyph={link.glyph} />
+      <span className="card-text">
+        <span className="card-title">{link.title}</span>
+        {link.description && <span className="card-description">{link.description}</span>}
+      </span>
+    </>
+  );
+
   return (
     <li className="card">
-      <a className="card-link" href={link.url} onClick={() => countClick(link.id)}>
-        <LinkIcon image={link.imageId && `/img/${link.imageId}`} glyph={link.glyph} />
-        <span className="card-text">
-          <span className="card-title">{link.title}</span>
-          {link.description && <span className="card-description">{link.description}</span>}
-        </span>
-        <span className="go">
-          {link.kind === "app" ? "Get app" : "Visit"}
-          <ArrowUpRight aria-hidden size={16} strokeWidth={2.4} />
-        </span>
-      </a>
+      {link.kind === "both" ? (
+        <div className="card-link card-both">
+          {summary}
+          <span className="choices">
+            <a className="go go-main" href={href} onClick={count} aria-label={`Get app: ${link.title}`}>
+              Get app
+              <ArrowUpRight aria-hidden size={16} strokeWidth={2.4} />
+            </a>
+            <a className="go go-second" href={link.webUrl} onClick={count} aria-label={`Visit website: ${link.title}`}>
+              Visit website
+              <ArrowUpRight aria-hidden size={16} strokeWidth={2.4} />
+            </a>
+          </span>
+        </div>
+      ) : (
+        <a className="card-link" href={href} onClick={count}>
+          {summary}
+          <span className="go">
+            {link.kind === "app" ? "Get app" : "Visit"}
+            <ArrowUpRight aria-hidden size={16} strokeWidth={2.4} />
+          </span>
+        </a>
+      )}
       {link.couponCode && (
         <div className="stub">
           <p>

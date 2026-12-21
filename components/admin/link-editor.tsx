@@ -4,19 +4,30 @@ import { useEffect, useRef, useState, useTransition, type FormEvent } from "reac
 import { Upload, Wand2, X } from "lucide-react";
 import { findIcon, saveLink } from "@/app/admin/actions";
 import { GLYPHS, LinkIcon } from "@/components/glyph";
-import type { LinkItem, LinkKind } from "@/lib/types";
+import { KIND_LABELS, LINK_KINDS, type LinkItem, type LinkKind } from "@/lib/types";
 import { isAppStoreUrl } from "@/lib/url";
 import { Field, Switch } from "./field";
 import { shrinkImage } from "./shrink-image";
 
 const ICON_SIZE = 256;
 
+const addressInput = {
+  type: "url",
+  inputMode: "url",
+  autoCapitalize: "none",
+  autoCorrect: "off",
+  spellCheck: false,
+  placeholder: "https://",
+} as const;
+
 export function LinkEditor({ link, sections, onClose }: { link: LinkItem | null; sections: string[]; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [values, setValues] = useState({
     title: link?.title ?? "",
     description: link?.description ?? "",
-    url: link?.url ?? "",
+    appUrl: link && link.kind !== "website" ? link.url : "",
+    playUrl: link?.playUrl ?? "",
+    webUrl: (link?.kind === "website" ? link.url : link?.webUrl) ?? "",
     kind: (link?.kind ?? "app") as LinkKind,
     section: link?.section ?? "",
     glyph: link?.glyph ?? "smartphone",
@@ -25,8 +36,6 @@ export function LinkEditor({ link, sections, onClose }: { link: LinkItem | null;
     couponExpires: link?.couponExpires ?? "",
     visible: link?.visible ?? true,
   });
-  // Until you choose a type yourself, a new link's type follows its address.
-  const [typeChosen, setTypeChosen] = useState(link !== null);
   const [hasCoupon, setHasCoupon] = useState(Boolean(link?.couponCode));
   // undefined: keep what is saved. null: use the symbol. string: a new picture.
   const [image, setImage] = useState<string | null | undefined>(undefined);
@@ -42,15 +51,22 @@ export function LinkEditor({ link, sections, onClose }: { link: LinkItem | null;
   };
   const setImageError = (message: string) => setErrors((current) => ({ ...current, image: message }));
 
+  const hasApp = values.kind !== "website";
+  const hasWebsite = values.kind !== "app";
+  const addresses = [...(hasApp ? [values.appUrl, values.playUrl] : []), ...(hasWebsite ? [values.webUrl] : [])].filter((url) => url.trim());
+  // Store pages have the real app icon, so use one when there is one.
+  const iconSource = addresses.find(isAppStoreUrl) ?? addresses.at(-1);
+
   const savedImage = link?.imageId ? `/img/${link.imageId}` : null;
   const shownImage = image === undefined ? savedImage : image;
 
   function getIcon() {
+    if (!iconSource) return;
     startFinding(async () => {
       setImageError("");
       try {
-        const found = await findIcon(values.url);
-        if (!found) return setImageError("No icon found for that address. Upload one or pick a symbol.");
+        const found = await findIcon(iconSource);
+        if (!found) return setImageError("No icon found for that link. Upload one or pick a symbol.");
         setImage(await shrinkImage(found.image, ICON_SIZE, "contain"));
         if (found.title) setValues((current) => ({ ...current, title: current.title || found.title.slice(0, 60) }));
       } catch {
@@ -77,14 +93,21 @@ export function LinkEditor({ link, sections, onClose }: { link: LinkItem | null;
     }
     startSaving(async () => {
       try {
+        const { appUrl, webUrl, ...rest } = values;
         const result = await saveLink({
-          ...values,
+          ...rest,
+          url: hasApp ? appUrl : webUrl,
+          webUrl: values.kind === "both" ? webUrl : "",
+          playUrl: hasApp ? values.playUrl : "",
           ...(hasCoupon ? {} : { couponCode: "", couponNote: "", couponExpires: "" }),
           id: link?.id ?? null,
           image,
         });
         if (result.ok) dialog.current?.close();
-        else setErrors(result.errors);
+        else {
+          const { url = "", ...others } = result.errors;
+          setErrors({ ...others, ...(url && { [hasApp ? "appUrl" : "webUrl"]: url }) });
+        }
       } catch {
         setErrors({ form: "This was not saved. Check your connection and try again." });
       }
@@ -100,30 +123,57 @@ export function LinkEditor({ link, sections, onClose }: { link: LinkItem | null;
         </div>
 
         <div className="editor-body">
-          <Field
-            label="Web or app store address"
-            type="url"
-            inputMode="url"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            placeholder="https://"
-            value={values.url}
-            error={errors.url}
-            onValue={(url) => {
-              set("url")(url);
-              if (isAppStoreUrl(url)) set("kind")("app");
-              else if (!typeChosen) set("kind")("website");
-            }}
-          />
+          <fieldset className="field">
+            <legend>What is it?</legend>
+            <div className="segments">
+              {LINK_KINDS.map((kind) => (
+                <label key={kind}>
+                  <input
+                    type="radio"
+                    name="kind"
+                    checked={values.kind === kind}
+                    onChange={() => {
+                      set("kind")(kind);
+                      setErrors({});
+                    }}
+                  />
+                  <span>{KIND_LABELS[kind]}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          {hasApp && (
+            <>
+              <Field
+                {...addressInput}
+                label="App link"
+                hint="App Store link, or your own referral link."
+                value={values.appUrl}
+                error={errors.appUrl}
+                onValue={set("appUrl")}
+              />
+              <Field
+                {...addressInput}
+                label="Google Play link (optional)"
+                hint="Android phones open this one instead."
+                value={values.playUrl}
+                error={errors.playUrl}
+                onValue={set("playUrl")}
+              />
+            </>
+          )}
+          {hasWebsite && (
+            <Field {...addressInput} label="Website link" value={values.webUrl} error={errors.webUrl} onValue={set("webUrl")} />
+          )}
 
           <fieldset className="field">
             <legend>Icon</legend>
             <div className="icon-picker">
               <LinkIcon image={shownImage} glyph={values.glyph} />
               <div className="icon-buttons">
-                <button type="button" className="secondary" onClick={getIcon} disabled={finding || !values.url.trim()}>
-                  <Wand2 aria-hidden size={17} /> {finding ? "Looking…" : "Get from address"}
+                <button type="button" className="secondary" onClick={getIcon} disabled={finding || !iconSource}>
+                  <Wand2 aria-hidden size={17} /> {finding ? "Looking…" : "Get from link"}
                 </button>
                 <label className="secondary">
                   <Upload aria-hidden size={17} /> Upload
@@ -170,26 +220,6 @@ export function LinkEditor({ link, sections, onClose }: { link: LinkItem | null;
             error={errors.description}
             onValue={set("description")}
           />
-
-          <fieldset className="field">
-            <legend>Type</legend>
-            <div className="segments">
-              {(["app", "website"] as const).map((kind) => (
-                <label key={kind}>
-                  <input
-                    type="radio"
-                    name="kind"
-                    checked={values.kind === kind}
-                    onChange={() => {
-                      setTypeChosen(true);
-                      set("kind")(kind);
-                    }}
-                  />
-                  <span>{kind === "app" ? "App" : "Website"}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
 
           <Field
             label="Section (optional)"

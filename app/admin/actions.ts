@@ -9,7 +9,7 @@ import { getAllLinks } from "@/lib/data";
 import { query } from "@/lib/db";
 import { lookupIcon, type FoundIcon } from "@/lib/icon-lookup";
 import { decodeImage, deleteImage, storeImage, type DecodedImage } from "@/lib/images";
-import { groupBySection, SOCIAL_PLATFORMS, type SaveResult, type Socials } from "@/lib/types";
+import { groupBySection, LINK_KINDS, SOCIAL_PLATFORMS, type SaveResult, type Socials } from "@/lib/types";
 import { normalizeUrl } from "@/lib/url";
 
 const MAX_ATTEMPTS = 8;
@@ -56,6 +56,16 @@ function readPicture(value: string | null | undefined): DecodedImage | null | un
   return decodeImage(value) ?? "invalid";
 }
 
+/** Accepts an empty value, or a web address (on one particular site when host is given). */
+const optionalUrl = (message: string, host?: string) =>
+  z.string().max(2000, "This address is too long.").transform((value, context) => {
+    if (!value.trim()) return "";
+    const url = normalizeUrl(value);
+    if (url && (!host || new URL(url).hostname === host)) return url;
+    context.addIssue({ code: "custom", message });
+    return z.NEVER;
+  });
+
 const linkSchema = z.object({
   id: z.int().positive().nullable(),
   title: text(60).min(1, "Give this link a name."),
@@ -66,7 +76,9 @@ const linkSchema = z.object({
     context.addIssue({ code: "custom", message: "Enter a full web address, like https://example.com" });
     return z.NEVER;
   }),
-  kind: z.enum(["app", "website"]),
+  playUrl: optionalUrl("Enter a Google Play link, like https://play.google.com/store/apps/details?id=...", "play.google.com"),
+  webUrl: optionalUrl("Enter a full web address, like https://example.com"),
+  kind: z.enum(LINK_KINDS),
   section: text(40),
   glyph: z.string().max(30),
   image: picture,
@@ -91,6 +103,11 @@ export async function saveLink(input: LinkInput): Promise<SaveResult> {
   const parsed = linkSchema.safeParse(input);
   if (!parsed.success) return fieldErrors(parsed.error);
   const link = parsed.data;
+  if (link.kind === "both" && !link.webUrl) {
+    return { ok: false, errors: { webUrl: "Add the website link, or choose App." } };
+  }
+  const playUrl = link.kind === "website" ? "" : link.playUrl;
+  const webUrl = link.kind === "both" ? link.webUrl : "";
 
   const image = readPicture(link.image);
   if (image === "invalid") return { ok: false, errors: { image: "That picture could not be read. Try a PNG or JPG." } };
@@ -105,20 +122,21 @@ export async function saveLink(input: LinkInput): Promise<SaveResult> {
 
   const values = [
     link.title, link.description, link.url, link.kind, link.section, link.glyph, imageId,
-    link.couponCode, link.couponNote, link.couponExpires, link.visible,
+    link.couponCode, link.couponNote, link.couponExpires, link.visible, playUrl, webUrl,
   ];
   if (link.id !== null) {
     await query(
       `update links set title = $1, description = $2, url = $3, kind = $4, section = $5, glyph = $6, image_id = $7,
-         coupon_code = $8, coupon_note = $9, coupon_expires = $10, visible = $11
-       where id = $12`,
+         coupon_code = $8, coupon_note = $9, coupon_expires = $10, visible = $11,
+         play_url = $12, web_url = $13
+       where id = $14`,
       [...values, link.id],
     );
     if (oldImage !== imageId) await deleteImage(oldImage);
   } else {
     const [created] = await query<{ id: number }>(
-      `insert into links (title, description, url, kind, section, glyph, image_id, coupon_code, coupon_note, coupon_expires, visible, position)
-       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 1000000) returning id`,
+      `insert into links (title, description, url, kind, section, glyph, image_id, coupon_code, coupon_note, coupon_expires, visible, play_url, web_url, position)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 1000000) returning id`,
       values,
     );
     // New links go to the top of their section.

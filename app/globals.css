@@ -8,6 +8,7 @@
   --milk: #fffaf1;
   --danger: #a12c1c;
   --display: var(--font-display), system-ui, sans-serif;
+  --heading: var(--font-heading), Georgia, serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -24,7 +25,7 @@ ul { padding: 0; list-style: none; }
 a { color: inherit; }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
-h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.1; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--heading); font-weight: 900; line-height: 1.25; text-wrap: balance; }
 :focus-visible { outline: 3px solid var(--mocha); outline-offset: 3px; }
 
 .visually-hidden {
@@ -70,7 +71,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.1; te
   -webkit-mask: url("/scallop.svg") center / contain no-repeat;
   mask: url("/scallop.svg") center / contain no-repeat;
 }
-.hero h1 { font-size: clamp(1.6rem, 8vw, 2.6rem); overflow-wrap: anywhere; }
+.hero h1 { font-family: var(--display); font-weight: 400; line-height: 1.1; font-size: clamp(1.6rem, 8vw, 2.6rem); overflow-wrap: anywhere; }
 .handle { margin-top: .35rem; color: var(--caramel); font-weight: 500; }
 .bio { max-width: 23rem; margin: .75rem auto 0; text-wrap: balance; overflow-wrap: anywhere; }
 .socials { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem; margin-top: 1rem; }
@@ -79,7 +80,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.1; te
 /* Links */
 .links { max-width: 36rem; margin: 0 auto; padding: 3rem 1rem max(3.5rem, env(safe-area-inset-bottom)); }
 .links section + section { margin-top: 2.25rem; }
-.links h2 { margin: 0 .25rem .85rem; font-size: 1.4rem; overflow-wrap: anywhere; }
+.links h2 { margin: 0 .25rem .85rem; font-size: 1.3rem; letter-spacing: -.01em; overflow-wrap: anywhere; }
 .links ul { display: grid; gap: .75rem; }
 .empty { padding: 2rem 0; text-align: center; color: var(--mocha); }
 
@@ -126,10 +127,17 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.1; te
   white-space: nowrap;
   transition: background-color .15s;
 }
+/* App and website: two buttons. The app button also covers the rest of the card. */
+.card-both { position: relative; flex-wrap: wrap; }
+.card-both .card-text { flex-basis: calc(100% - 56px - .85rem); }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; width: 100%; }
+.choices .go { justify-content: center; min-height: 44px; text-decoration: none; }
+.go-main::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.go-second { position: relative; z-index: 1; }
 .card-link:active { background: var(--cocoa); }
 @media (hover: hover) {
   .card-link:hover { background: var(--cocoa); }
-  .card-link:hover .go { background: var(--caramel); }
+  .card-link:not(.card-both):hover .go, .choices .go:hover { background: var(--caramel); }
 }
 
 /* Tear-off coupon under the card */

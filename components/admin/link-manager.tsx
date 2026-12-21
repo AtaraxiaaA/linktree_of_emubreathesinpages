@@ -4,7 +4,7 @@ import { useOptimistic, useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, Eye, EyeOff, Pencil, Plus, Trash2 } from "lucide-react";
 import { deleteLink, reorderLinks, setVisible } from "@/app/admin/actions";
 import { LinkIcon } from "@/components/glyph";
-import { groupBySection, isExpired, SUGGESTED_SECTIONS, type LinkItem } from "@/lib/types";
+import { groupBySection, isExpired, KIND_LABELS, SUGGESTED_SECTIONS, type LinkItem } from "@/lib/types";
 import { hostOf } from "@/lib/url";
 import { LinkEditor } from "./link-editor";
 
@@ -71,7 +71,7 @@ export function LinkManager({ links: saved }: { links: LinkItem[] }) {
                 <div className="row-text">
                   <p className="row-title">{link.title}</p>
                   <p className="row-meta">
-                    {hostOf(link.url)} · {link.clicks} {link.clicks === 1 ? "click" : "clicks"}
+                    {link.kind === "both" ? "App and website" : KIND_LABELS[link.kind]} · {hostOf(link.url)} · {link.clicks} {link.clicks === 1 ? "click" : "clicks"}
                     {!link.visible && " · Hidden"}
                   </p>
                   {link.couponCode && (

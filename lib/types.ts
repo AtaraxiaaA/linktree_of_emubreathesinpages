@@ -1,10 +1,17 @@
-export type LinkKind = "app" | "website";
+export const LINK_KINDS = ["app", "website", "both"] as const;
+export type LinkKind = (typeof LINK_KINDS)[number];
+export const KIND_LABELS: Record<LinkKind, string> = { app: "App", website: "Website", both: "Both" };
 
 export type LinkItem = {
   id: number;
   title: string;
   description: string;
+  /** The website for kind "website", otherwise the app link. */
   url: string;
+  /** Where Android phones go instead of the app link. May be empty. */
+  playUrl: string;
+  /** The website, for kind "both" only. */
+  webUrl: string;
   kind: LinkKind;
   section: string;
   glyph: string;
