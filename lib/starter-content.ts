@@ -8,8 +8,7 @@ with first_run as (
 ), new_profile as (
   update profile set
     title = 'Welcome to emubreathesinpages'' linktree',
-    name = 'emubreathesinpages',
-    bio = case when bio = '' then 'Apps I recommend for productivity and mindfulness.' else bio end
+    name = 'emubreathesinpages'
   where name = 'Your name' and exists (select 1 from first_run)
 )
 insert into links (title, description, url, kind, section, glyph, coupon_code, coupon_note, position)
@@ -26,4 +25,11 @@ from (values
 ) as starter (place, title, description, url, kind, section, glyph, coupon_code, coupon_note)
 where exists (select 1 from first_run)
   and not exists (select 1 from links where links.url = starter.url);
+
+-- The first version also filled in a bio. Clear it once, unless it was rewritten since.
+with first_run as (
+  insert into content_updates (name) values ('clear-starter-bio') on conflict do nothing returning name
+)
+update profile set bio = ''
+where bio = 'Apps I recommend for productivity and mindfulness.' and exists (select 1 from first_run);
 `;
