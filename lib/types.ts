@@ -42,6 +42,8 @@ export const SOCIAL_LABELS: Record<SocialPlatform, string> = {
 };
 
 export type Profile = {
+  /** The heading on the page. Empty means the name is used. */
+  title: string;
   name: string;
   handle: string;
   bio: string;
@@ -50,6 +52,9 @@ export type Profile = {
 };
 
 export type SaveResult = { ok: true } | { ok: false; errors: Record<string, string> };
+
+/** Offered as section names in the admin, next to the ones already in use. */
+export const SUGGESTED_SECTIONS = ["Productivity and routine", "Study", "Mindfulness and focus"];
 
 /** Groups links by section, keeping the order in which sections first appear. */
 export function groupBySection<T extends { section: string }>(links: T[]) {

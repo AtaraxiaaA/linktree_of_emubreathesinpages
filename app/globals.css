@@ -70,7 +70,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.1; te
   -webkit-mask: url("/scallop.svg") center / contain no-repeat;
   mask: url("/scallop.svg") center / contain no-repeat;
 }
-.hero h1 { font-size: clamp(2rem, 9vw, 2.75rem); overflow-wrap: anywhere; }
+.hero h1 { font-size: clamp(1.6rem, 8vw, 2.6rem); overflow-wrap: anywhere; }
 .handle { margin-top: .35rem; color: var(--caramel); font-weight: 500; }
 .bio { max-width: 23rem; margin: .75rem auto 0; text-wrap: balance; overflow-wrap: anywhere; }
 .socials { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem; margin-top: 1rem; }

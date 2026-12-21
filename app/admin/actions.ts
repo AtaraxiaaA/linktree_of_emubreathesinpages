@@ -159,6 +159,7 @@ export async function findIcon(url: string): Promise<FoundIcon | null> {
 }
 
 const profileSchema = z.object({
+  title: text(80),
   name: text(50).min(1, "Add the name people know you by."),
   handle: text(40).transform((value) => value.replace(/^@+/, "")),
   bio: text(200),
@@ -191,10 +192,10 @@ export async function saveProfile(input: ProfileInput): Promise<SaveResult> {
   const oldAvatar = current?.avatar_id ?? null;
   const avatarId = avatar === undefined ? oldAvatar : avatar === null ? null : await storeImage(avatar);
   await query(
-    `insert into profile (id, name, handle, bio, avatar_id, socials) values (1, $1, $2, $3, $4, $5::jsonb)
-     on conflict (id) do update set name = excluded.name, handle = excluded.handle, bio = excluded.bio,
+    `insert into profile (id, title, name, handle, bio, avatar_id, socials) values (1, $1, $2, $3, $4, $5, $6::jsonb)
+     on conflict (id) do update set title = excluded.title, name = excluded.name, handle = excluded.handle, bio = excluded.bio,
        avatar_id = excluded.avatar_id, socials = excluded.socials`,
-    [profile.name, profile.handle, profile.bio, avatarId, JSON.stringify(socials)],
+    [profile.title, profile.name, profile.handle, profile.bio, avatarId, JSON.stringify(socials)],
   );
   if (oldAvatar !== avatarId) await deleteImage(oldAvatar);
   published();

@@ -20,7 +20,7 @@ export function getVisibleLinks() {
 
 export async function getProfile(): Promise<Profile> {
   const [row] = await query<Profile>(
-    `select name, handle, bio, avatar_id as "avatarId", socials from profile where id = 1`,
+    `select title, name, handle, bio, avatar_id as "avatarId", socials from profile where id = 1`,
   );
-  return row ?? { name: "Your name", handle: "", bio: "", avatarId: null, socials: {} };
+  return row ?? { title: "", name: "Your name", handle: "", bio: "", avatarId: null, socials: {} };
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import { STARTER_CONTENT } from "./starter-content";
 
 type Row = Record<string, unknown>;
 type Db = {
@@ -42,18 +43,17 @@ create table if not exists login_attempts (
   at timestamptz not null default now()
 );
 create index if not exists login_attempts_ip_at on login_attempts (ip, at);
+alter table profile add column if not exists title text not null default '';
+create table if not exists content_updates (
+  name text primary key,
+  at timestamptz not null default now()
+);
 `;
 
-// Shown only in the local database, so a fresh checkout has something to look at.
-const LOCAL_EXAMPLES = `
-insert into profile (id, name, handle, bio) values
-  (1, 'Your name', 'yourhandle', 'Apps and websites I actually use, plus codes when I have them.');
-insert into links (title, description, url, kind, section, glyph, coupon_code, coupon_note, position) values
-  ('Canva', 'Where I make my stories and covers', 'https://www.canva.com', 'website', 'Creating', 'palette', 'EXAMPLE20', 'Example code, edit or delete me', 1),
-  ('CapCut', 'Quick edits for reels', 'https://www.capcut.com', 'app', 'Creating', 'video', '', '', 2),
-  ('Notion', 'My content calendar lives here', 'https://www.notion.com', 'website', 'Staying organised', 'calendar', '', '', 3),
-  ('Spotify', 'What I listen to while I work', 'https://open.spotify.com', 'app', 'Staying organised', 'headphones', '', '', 4);
-`;
+// Safe to run on every start: each part only does something the first time.
+const SETUP = `${SCHEMA}
+insert into profile (id) values (1) on conflict do nothing;
+${STARTER_CONTENT}`;
 
 async function connectHosted(connectionString: string): Promise<Db> {
   const { Pool } = await import("pg");
@@ -62,8 +62,7 @@ async function connectHosted(connectionString: string): Promise<Db> {
   pool.on("error", (error) => console.error("Postgres connection lost:", error.message));
   // The lock stops two servers starting at once from creating the same tables.
   await pool.query(
-    `begin; select pg_advisory_xact_lock(726151); ${SCHEMA}
-     insert into profile (id) values (1) on conflict do nothing; commit;`,
+    `begin; select pg_advisory_xact_lock(726151); ${SETUP} commit;`,
   );
   return { query: async (sql, params) => (await pool.query(sql, params)).rows };
 }
@@ -74,9 +73,7 @@ async function connectLocal(): Promise<Db> {
   const dir = process.env.LOCAL_DB_DIR || ".data/postgres";
   await mkdir(dir, { recursive: true });
   const db = await PGlite.create(dir);
-  await db.exec(SCHEMA);
-  const existing = await db.query("select 1 from profile");
-  if (existing.rows.length === 0) await db.exec(LOCAL_EXAMPLES);
+  await db.exec(SETUP);
   return {
     query: async <T extends Row>(sql: string, params?: unknown[]) =>
       (await db.query<T>(sql, params)).rows,

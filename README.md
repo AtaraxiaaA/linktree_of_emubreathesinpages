@@ -20,7 +20,7 @@ A self-hosted link-in-bio page for sharing app and website recommendations, with
 - Add, edit, delete, hide and reorder links
 - Fetch an icon from the link's address, upload one, or pick a built-in symbol
 - Add a coupon to any link, with an optional last day after which it disappears
-- Edit the photo, name, bio and social links
+- Edit the page title, photo, name, bio and social links
 - See how many clicks each link gets
 
 ## Built with
@@ -47,7 +47,7 @@ npm run dev
 - Public page: http://localhost:3000
 - Admin: http://localhost:3000/admin
 
-The first run creates a local database in `.data/` with a few example links. Stop `npm run dev` before running `npm run build`, because both use that folder.
+The first run creates a local database in `.data/` with the starter links from `lib/starter-content.ts`. Change that file before the first run to start with your own. Stop `npm run dev` before running `npm run build`, because both use that folder.
 
 ## Settings
 
@@ -67,7 +67,7 @@ These steps use Neon for the database and Vercel for hosting.
 3. Add `DATABASE_URL` and `ADMIN_PASSWORD` as environment variables before the first deploy.
 4. Deploy, then sign in at `/admin` and add your links.
 
-The tables are created automatically and start empty. Local links are not copied over. Uploaded pictures are stored in the database, so no file storage is needed.
+The tables and starter links are added automatically, once. After that, links live in the database: edit them in `/admin`, not in the code. Local changes are not copied over. Uploaded pictures are stored in the database, so no file storage is needed.
 
 ## Good to know
 

@@ -9,7 +9,7 @@ import { shrinkImage } from "./shrink-image";
 
 export function ProfileForm({ profile }: { profile: Profile }) {
   const bioId = useId();
-  const [values, setValues] = useState({ name: profile.name, handle: profile.handle, bio: profile.bio });
+  const [values, setValues] = useState({ title: profile.title, name: profile.name, handle: profile.handle, bio: profile.bio });
   const [socials, setSocials] = useState<Socials>(profile.socials);
   const [avatar, setAvatar] = useState<string | null | undefined>(undefined);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -78,6 +78,14 @@ export function ProfileForm({ profile }: { profile: Profile }) {
       </div>
       {errors.avatar && <p className="error" role="alert">{errors.avatar}</p>}
 
+      <Field
+        label="Page title (optional)"
+        hint="The big heading on your page. Leave it empty to use your name."
+        maxLength={80}
+        value={values.title}
+        error={errors.title}
+        onValue={set("title")}
+      />
       <Field label="Name" maxLength={50} value={values.name} error={errors.name} onValue={set("name")} />
       <Field label="Instagram handle (optional)" autoCapitalize="none" autoCorrect="off" maxLength={40} value={values.handle} error={errors.handle} onValue={set("handle")} />
       <div className="field">

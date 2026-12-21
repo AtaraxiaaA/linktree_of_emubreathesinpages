@@ -4,7 +4,7 @@ import { useOptimistic, useState, useTransition } from "react";
 import { ArrowDown, ArrowUp, Eye, EyeOff, Pencil, Plus, Trash2 } from "lucide-react";
 import { deleteLink, reorderLinks, setVisible } from "@/app/admin/actions";
 import { LinkIcon } from "@/components/glyph";
-import { groupBySection, isExpired, type LinkItem } from "@/lib/types";
+import { groupBySection, isExpired, SUGGESTED_SECTIONS, type LinkItem } from "@/lib/types";
 import { hostOf } from "@/lib/url";
 import { LinkEditor } from "./link-editor";
 
@@ -22,7 +22,7 @@ export function LinkManager({ links: saved }: { links: LinkItem[] }) {
   const [problem, setProblem] = useState("");
 
   const groups = groupBySection(links);
-  const sections = groups.map((group) => group.section).filter(Boolean);
+  const sections = [...new Set([...groups.map((group) => group.section).filter(Boolean), ...SUGGESTED_SECTIONS])];
 
   /** Shows the change right away; React puts the old list back if saving fails. */
   function apply(next: LinkItem[], save: () => Promise<void>) {

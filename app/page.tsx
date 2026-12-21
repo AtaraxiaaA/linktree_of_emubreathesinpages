@@ -33,7 +33,7 @@ export default async function Page() {
               <span aria-hidden>{[...profile.name][0]?.toUpperCase()}</span>
             )}
           </div>
-          <h1>{profile.name}</h1>
+          <h1>{profile.title || profile.name}</h1>
           {profile.handle && <p className="handle">@{profile.handle}</p>}
           {profile.bio && <p className="bio">{profile.bio}</p>}
           {socials.length > 0 && (
